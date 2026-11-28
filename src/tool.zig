@@ -62,10 +62,53 @@ pub fn summary(arena: std.mem.Allocator, call: Call) ![]const u8 {
     };
 }
 
+/// Tool results longer than this are cut before they enter the conversation.
+pub const max_result_bytes = 16 * 1024;
+
 pub fn run(context: Context, call: Call, user: anytype) ![]const u8 {
     return switch (call) {
-        inline else => |tool| tool.run(context, user),
+        // read cuts its own result and reports the lines it returned.
+        .read => |read| read.run(context, user),
+        inline else => |tool| truncate(
+            context.arena,
+            try tool.run(context, user),
+            max_result_bytes,
+        ),
     };
+}
+
+/// Returns the longest prefix of `text` within `max_bytes` that does not end
+/// inside a UTF-8 character.
+pub fn prefix(text: []const u8, max_bytes: usize) []const u8 {
+    if (text.len <= max_bytes) return text;
+
+    var end = max_bytes;
+    while (end > 0 and text[end] & 0xc0 == 0x80) end -= 1;
+
+    return text[0..end];
+}
+
+fn truncate(
+    arena: std.mem.Allocator,
+    result: []const u8,
+    max_bytes: usize,
+) ![]const u8 {
+    if (result.len <= max_bytes) return result;
+
+    // The cut falls after the last full line, so no line is shown in part.
+    const head = prefix(result, max_bytes);
+    const newline = std.mem.findScalarLast(u8, head, '\n');
+    const end = if (newline) |index| index + 1 else head.len;
+
+    return arena.print(
+        "{s}\n[truncated: showing the first {d} of {d} bytes. " ++
+            "Narrow the request to see the rest.]",
+        .{
+            result[0..end],
+            end,
+            result.len,
+        },
+    );
 }
 
 fn parseArguments(
@@ -78,5 +121,43 @@ fn parseArguments(
         arena,
         arguments_json,
         .{ .ignore_unknown_fields = true },
+    );
+}
+
+const testing = std.testing;
+
+test {
+    _ = Read;
+}
+
+test "prefix does not split a UTF-8 character" {
+    try testing.expectEqualStrings("あ", prefix("あい", 4));
+    try testing.expectEqualStrings("ab", prefix("abc", 2));
+    try testing.expectEqualStrings("abc", prefix("abc", 10));
+}
+
+test "truncate keeps a result within the limit" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+
+    const result = try truncate(arena_state.allocator(), "aaa\nbbb\n", 10);
+
+    try testing.expectEqualStrings("aaa\nbbb\n", result);
+}
+
+test "truncate cuts after the last full line" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+
+    const result = try truncate(
+        arena_state.allocator(),
+        "aaa\nbbb\nccc\n",
+        10,
+    );
+
+    try testing.expectEqualStrings(
+        "aaa\nbbb\n\n[truncated: showing the first 8 of 12 bytes. " ++
+            "Narrow the request to see the rest.]",
+        result,
     );
 }
