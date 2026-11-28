@@ -25,15 +25,19 @@ pub fn summary(write: Write, arena: std.mem.Allocator) ![]const u8 {
 
 pub fn run(write: Write, context: Context, user: anytype) ![]const u8 {
     _ = user;
-    var file = try std.Io.Dir.cwd().openFile(
-        context.io,
-        write.path,
-        .{ .mode = .write_only },
-    );
-    defer file.close(context.io);
+    const dir = std.Io.Dir.cwd();
 
-    try file.setLength(context.io, 0);
-    try file.writeStreamingAll(context.io, write.content);
+    // The new content replaces the file in one step, so a failed write
+    // leaves the original intact.
+    const stat = try dir.statFile(context.io, write.path, .{});
+    var file = try dir.createFileAtomic(context.io, write.path, .{
+        .permissions = stat.permissions,
+        .replace = true,
+    });
+    defer file.deinit(context.io);
+
+    try file.file.writeStreamingAll(context.io, write.content);
+    try file.replace(context.io);
 
     return "ok";
 }
