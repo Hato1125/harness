@@ -1,6 +1,6 @@
-# HERNESS
+# HARNESS
 
-HERNESS is a minimal agent harness with just the essentials. Its small footprint makes it easy to extend with the features you want when building your own harness.
+HARNESS is a minimal agent harness with just the essentials. Its small footprint makes it easy to extend with the features you want when building your own harness.
 
 It is also interface-agnostic, so you can easily add a terminal UI (TUI) or graphical UI (GUI).
 

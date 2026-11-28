@@ -57,7 +57,7 @@ pub const Client = struct {
             .protocolVersion = protocol_version,
             .clientCapabilities = ClientCapabilities{},
             .clientInfo = .{
-                .name = "herness",
+                .name = "harness",
                 .version = "0.0.0",
             },
         }, InitializeResult, Silent{});

@@ -1,8 +1,8 @@
 const std = @import("std");
-const Herness = @import("Herness.zig");
+const Harness = @import("Harness.zig");
 
 pub fn main(init: std.process.Init) !void {
-    try (Herness{
+    try (Harness{
         .process = init,
         .provider = .{ .llama = .{} },
     }).start();

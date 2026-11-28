@@ -7,7 +7,7 @@ const Message = @import("provider.zig").Message;
 const Provider = @import("provider.zig").Provider;
 const ProviderConfig = @import("provider.zig").Config;
 const tool = @import("tool.zig");
-const Herness = @This();
+const Harness = @This();
 
 const max_tool_rounds = 32;
 
@@ -18,8 +18,8 @@ const system_prompt =
 process: std.process.Init,
 provider: ProviderConfig,
 
-pub fn start(herness: Herness) !void {
-    const process = herness.process;
+pub fn start(harness: Harness) !void {
+    const process = harness.process;
     const arena = process.arena.allocator();
 
     var out_buffer: [4096]u8 = undefined;
@@ -46,7 +46,7 @@ pub fn start(herness: Herness) !void {
     };
 
     var provider = try Provider.init(
-        herness.provider,
+        harness.provider,
         arena,
         process.environ_map,
     );
