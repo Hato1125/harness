@@ -17,6 +17,7 @@ const system_prompt =
 
 process: std.process.Init,
 provider: ProviderConfig,
+tools: tool.Config = .{},
 
 pub fn start(harness: Harness) !void {
     const process = harness.process;
@@ -39,6 +40,7 @@ pub fn start(harness: Harness) !void {
         .arena = arena,
         .client = &client,
         .env = process.environ_map,
+        .tools = harness.tools,
     };
 
     const terminal: Terminal = .{

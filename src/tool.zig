@@ -25,6 +25,8 @@ pub const definitions = [_]llm.Tool{
     Shell.definition,
 };
 
+pub const Config = struct {};
+
 pub const Call = union(enum) {
     read: Read,
     create: Create,
