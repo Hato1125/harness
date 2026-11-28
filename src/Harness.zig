@@ -38,6 +38,7 @@ pub fn start(harness: Harness) !void {
         .io = process.io,
         .arena = arena,
         .client = &client,
+        .env = process.environ_map,
     };
 
     const terminal: Terminal = .{

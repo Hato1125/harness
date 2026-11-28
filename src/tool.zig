@@ -10,6 +10,7 @@ const List = @import("tools/List.zig");
 const Diff = @import("tools/Diff.zig");
 const Find = @import("tools/Find.zig");
 const Grep = @import("tools/Grep.zig");
+const Shell = @import("tools/Shell.zig");
 
 pub const definitions = [_]llm.Tool{
     Read.definition,
@@ -21,6 +22,7 @@ pub const definitions = [_]llm.Tool{
     Diff.definition,
     Find.definition,
     Grep.definition,
+    Shell.definition,
 };
 
 pub const Call = union(enum) {
@@ -33,6 +35,7 @@ pub const Call = union(enum) {
     diff: Diff,
     find: Find,
     grep: Grep,
+    shell: Shell,
 };
 
 pub fn parse(
@@ -73,8 +76,8 @@ pub const max_result_bytes = 16 * 1024;
 
 pub fn run(context: Context, call: Call, user: anytype) ![]const u8 {
     return switch (call) {
-        // read cuts its own result and reports the lines it returned.
-        .read => |read| read.run(context, user),
+        // read and shell cut their own results and report what is left out.
+        inline .read, .shell => |own| own.run(context, user),
         inline else => |tool| truncate(
             context.arena,
             try tool.run(context, user),
@@ -101,19 +104,41 @@ fn truncate(
 ) ![]const u8 {
     if (result.len <= max_bytes) return result;
 
-    const head = prefix(result, max_bytes);
-    const newline = std.mem.findScalarLast(u8, head, '\n');
-    const end = if (newline) |index| index + 1 else head.len;
+    const head = headLines(result, max_bytes);
 
     return arena.print(
         "{s}\n[truncated: showing the first {d} of {d} bytes. " ++
             "Narrow the request to see the rest.]",
         .{
-            result[0..end],
-            end,
+            head,
+            head.len,
             result.len,
         },
     );
+}
+
+pub fn headLines(text: []const u8, max_bytes: usize) []const u8 {
+    const head = prefix(text, max_bytes);
+    if (head.len == text.len) return head;
+
+    const newline = std.mem.findScalarLast(u8, head, '\n') orelse return head;
+
+    return head[0 .. newline + 1];
+}
+
+pub fn tailLines(text: []const u8, max_bytes: usize) []const u8 {
+    if (text.len <= max_bytes) return text;
+
+    var start = text.len - max_bytes;
+    while (start < text.len and text[start] & 0xc0 == 0x80) start += 1;
+
+    const tail = text[start..];
+    if (text[start - 1] == '\n') return tail;
+
+    const newline = std.mem.findScalar(u8, tail, '\n') orelse return tail;
+    if (newline + 1 == tail.len) return tail;
+
+    return tail[newline + 1 ..];
 }
 
 fn parseArguments(
@@ -134,6 +159,18 @@ const testing = std.testing;
 test {
     _ = Read;
     _ = Edit;
+    _ = Shell;
+}
+
+test "headLines and tailLines keep whole lines" {
+    try testing.expectEqualStrings("aaa\n", headLines("aaa\nbbb\nccc\n", 6));
+    try testing.expectEqualStrings("ccc\n", tailLines("aaa\nbbb\nccc\n", 6));
+    try testing.expectEqualStrings(
+        "bbb\nccc\n",
+        tailLines("aaa\nbbb\nccc\n", 8),
+    );
+    try testing.expectEqualStrings("abc", headLines("abcdef", 3));
+    try testing.expectEqualStrings("def", tailLines("abcdef", 3));
 }
 
 test "prefix does not split a UTF-8 character" {
