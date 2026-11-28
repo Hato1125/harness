@@ -71,7 +71,6 @@ pub fn summary(arena: std.mem.Allocator, call: Call) ![]const u8 {
     };
 }
 
-/// Tool results longer than this are cut before they enter the conversation.
 pub const max_result_bytes = 16 * 1024;
 
 pub fn run(context: Context, call: Call, user: anytype) ![]const u8 {
@@ -86,8 +85,6 @@ pub fn run(context: Context, call: Call, user: anytype) ![]const u8 {
     };
 }
 
-/// Returns the longest prefix of `text` within `max_bytes` that does not end
-/// inside a UTF-8 character.
 pub fn prefix(text: []const u8, max_bytes: usize) []const u8 {
     if (text.len <= max_bytes) return text;
 

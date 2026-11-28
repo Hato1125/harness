@@ -4,9 +4,10 @@ const json = std.json;
 const Context = @import("../Context.zig");
 const llm = @import("../llm.zig");
 const Message = llm.Message;
+const Tool = llm.Tool;
 const ToolCall = llm.ToolCall;
 
-/// Request fields that differ between servers. Null fields are not sent.
+/// Request fields that differ between servers.
 pub const Options = struct {
     model: ?[]const u8 = null,
     reasoning_effort: ?[]const u8 = null,
@@ -23,7 +24,7 @@ pub fn complete(
     url: []const u8,
     options: Options,
     messages: []const Message,
-    tools: []const llm.Tool,
+    tools: []const Tool,
     listener: anytype,
 ) !Message {
     const arena = context.arena;
@@ -130,7 +131,7 @@ const PendingCall = struct {
 
 fn buildTools(
     arena: std.mem.Allocator,
-    definitions: []const llm.Tool,
+    definitions: []const Tool,
 ) ![]const WireTool {
     const tools = try arena.alloc(WireTool, definitions.len);
 

@@ -27,8 +27,6 @@ pub fn run(write: Write, context: Context, user: anytype) ![]const u8 {
     _ = user;
     const dir = std.Io.Dir.cwd();
 
-    // The new content replaces the file in one step, so a failed write
-    // leaves the original intact.
     const stat = try dir.statFile(context.io, write.path, .{});
     var file = try dir.createFileAtomic(context.io, write.path, .{
         .permissions = stat.permissions,

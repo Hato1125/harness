@@ -69,7 +69,10 @@ fn chat(context: Context, terminal: Terminal, provider: *Provider) !void {
     const arena = context.arena;
 
     var messages: std.ArrayList(Message) = .empty;
-    try messages.append(arena, .{ .role = .system, .content = system_prompt });
+    try messages.append(arena, .{
+        .role = .system,
+        .content = system_prompt,
+    });
 
     while (terminal.readLine("> ")) |line| {
         if (line.len == 0) continue;
@@ -82,7 +85,10 @@ fn chat(context: Context, terminal: Terminal, provider: *Provider) !void {
         }
 
         const owned_line = try arena.dupe(u8, line);
-        try messages.append(arena, .{ .role = .user, .content = owned_line });
+        try messages.append(arena, .{
+            .role = .user,
+            .content = owned_line,
+        });
 
         runTurn(
             context,
@@ -93,7 +99,6 @@ fn chat(context: Context, terminal: Terminal, provider: *Provider) !void {
     }
 }
 
-/// Passes "/name args" to the provider, which defines its own commands.
 fn runCommand(context: Context, provider: *Provider, line: []const u8) !void {
     const separator = std.mem.indexOfScalar(u8, line, ' ') orelse line.len;
     const name = line[0..separator];
@@ -102,7 +107,6 @@ fn runCommand(context: Context, provider: *Provider, line: []const u8) !void {
     try provider.command(context, name, args);
 }
 
-/// Runs model turns until the model answers without calling tools.
 fn runTurn(
     context: Context,
     terminal: Terminal,
@@ -158,9 +162,8 @@ fn runTool(
 
     terminal.print("[{s}] {s}\n", .{ @tagName(call), try tool.summary(arena, call) });
 
-    if (tool.needsApproval(call) and !terminal.confirm("allow? [y/N] ")) {
+    if (tool.needsApproval(call) and !terminal.confirm("allow? [y/N] "))
         return error.DeniedByUser;
-    }
 
     return tool.run(context, call, terminal);
 }

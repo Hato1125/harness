@@ -81,8 +81,8 @@ fn excerpt(
         end = next;
     }
 
-    // Not even one line fits, so the line is returned in part.
-    if (count == 0 and end < content.len) {
+    const first_line_too_long = count == 0 and end < content.len;
+    if (first_line_too_long) {
         const part = tool.prefix(content[start..], max_bytes);
 
         return arena.print(

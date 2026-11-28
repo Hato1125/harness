@@ -30,7 +30,6 @@ remote: bool,
 path: ?[]const u8,
 effort: ?Effort,
 
-/// Set only when this process started llama-server and must stop it.
 child: ?std.process.Child = null,
 
 pub fn init(

@@ -49,7 +49,6 @@ pub fn run(self: Grep, context: Context, user: anytype) ![]const u8 {
         },
     });
 
-    // rg prints nothing when no line matches.
     if (result.stdout.len == 0 and result.stderr.len == 0) return "no matches";
 
     return std.mem.concat(context.arena, u8, &.{

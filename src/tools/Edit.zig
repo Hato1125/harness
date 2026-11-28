@@ -47,8 +47,6 @@ pub fn run(self: Edit, context: Context, user: anytype) ![]const u8 {
     );
     const edited = try replace(context.arena, content, self.old, self.new);
 
-    // The new content replaces the file in one step, so a failed write
-    // leaves the original intact.
     const stat = try dir.statFile(context.io, self.path, .{});
     var file = try dir.createFileAtomic(context.io, self.path, .{
         .permissions = stat.permissions,

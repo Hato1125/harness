@@ -133,7 +133,6 @@ fn clip(
 ) ![]const u8 {
     if (output.len <= max_bytes) return output;
 
-    // Errors tend to come last, so the end is kept as well as the start.
     const head = tool.headLines(output, max_bytes / 2);
     const tail = tool.tailLines(output, max_bytes / 2);
 

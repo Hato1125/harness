@@ -31,7 +31,6 @@ model: ?[]const u8,
 effort: ?Effort,
 serve_env: std.process.Environ.Map,
 
-/// Set only when this process started ollama and must stop it.
 child: ?std.process.Child = null,
 
 pub fn init(

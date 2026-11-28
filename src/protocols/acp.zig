@@ -23,7 +23,6 @@ pub const Client = struct {
     reply: Io.Writer.Allocating,
     thinking: bool = false,
 
-    /// Spawns the agent, then sends initialize and session/new.
     /// The agent must already be signed in through its own CLI.
     pub fn start(context: Context, argv: []const []const u8) !*Client {
         const arena = context.arena;
@@ -61,9 +60,8 @@ pub const Client = struct {
                 .version = "0.0.0",
             },
         }, InitializeResult, silent{});
-        if (initialized.protocolVersion != protocol_version) {
+        if (initialized.protocolVersion != protocol_version)
             return error.UnsupportedProtocolVersion;
-        }
 
         const session = try client.call(context, "session/new", .{
             .cwd = try std.process.currentPathAlloc(context.io, arena),
@@ -76,8 +74,6 @@ pub const Client = struct {
         return client;
     }
 
-    /// Sends text as the next user message and streams the reply to the
-    /// listener until the agent ends its turn.
     pub fn prompt(
         client: *Client,
         context: Context,
@@ -98,8 +94,6 @@ pub const Client = struct {
         };
     }
 
-    /// Sets the session option of the given category, such as "model" or
-    /// "thought_level". The agent decides which values it accepts.
     pub fn setConfig(
         client: *Client,
         context: Context,
@@ -131,7 +125,6 @@ pub const Client = struct {
         return null;
     }
 
-    /// Sends a request and handles what the agent sends until its response.
     fn call(
         client: *Client,
         context: Context,
@@ -357,8 +350,6 @@ const Outcome = struct {
 };
 // zlinter-enable field_naming
 
-/// Picks the one-time option for the answer, so the agent does not
-/// remember it for later calls.
 fn chooseOutcome(options: []const PermissionOption, allowed: bool) Outcome {
     const wanted = if (allowed) "allow_once" else "reject_once";
 
