@@ -20,6 +20,7 @@ It is also interface-agnostic, so you can easily add a terminal UI (TUI) or grap
 | `read` | Reads a file, or a range of its lines, and returns the contents. |
 | `create` | Creates a new file with the specified content. Fails if the file already exists. |
 | `write` | Replaces the entire contents of an existing file. Fails if the file does not exist. |
+| `edit` | Replaces one part of an existing file. Fails unless the old text matches exactly one place. |
 | `ask` | Asks the user a question and returns the answer. |
 | `list` | Lists the entries of a directory, including hidden ones. |
 | `diff` | Compares two files and returns a unified diff. |

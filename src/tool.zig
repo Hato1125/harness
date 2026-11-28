@@ -4,6 +4,7 @@ const llm = @import("llm.zig");
 const Read = @import("tools/Read.zig");
 const Create = @import("tools/Create.zig");
 const Write = @import("tools/Write.zig");
+const Edit = @import("tools/Edit.zig");
 const Ask = @import("tools/Ask.zig");
 const List = @import("tools/List.zig");
 const Diff = @import("tools/Diff.zig");
@@ -14,6 +15,7 @@ pub const definitions = [_]llm.Tool{
     Read.definition,
     Create.definition,
     Write.definition,
+    Edit.definition,
     Ask.definition,
     List.definition,
     Diff.definition,
@@ -25,6 +27,7 @@ pub const Call = union(enum) {
     read: Read,
     create: Create,
     write: Write,
+    edit: Edit,
     ask: Ask,
     list: List,
     diff: Diff,
@@ -98,7 +101,6 @@ fn truncate(
 ) ![]const u8 {
     if (result.len <= max_bytes) return result;
 
-    // The cut falls after the last full line, so no line is shown in part.
     const head = prefix(result, max_bytes);
     const newline = std.mem.findScalarLast(u8, head, '\n');
     const end = if (newline) |index| index + 1 else head.len;
@@ -131,6 +133,7 @@ const testing = std.testing;
 
 test {
     _ = Read;
+    _ = Edit;
 }
 
 test "prefix does not split a UTF-8 character" {

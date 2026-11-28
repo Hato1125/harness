@@ -51,9 +51,6 @@ pub fn run(self: Read, context: Context, user: anytype) ![]const u8 {
     );
 }
 
-/// Returns up to `limit` lines of `content` from line `first`, within
-/// `max_bytes`. When part of the file is left out, a notice at the end tells
-/// which lines were returned.
 fn excerpt(
     arena: std.mem.Allocator,
     content: []const u8,
