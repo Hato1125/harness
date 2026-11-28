@@ -27,6 +27,7 @@ It is also interface-agnostic, so you can easily add a terminal UI (TUI) or grap
 | `find` | Recursively finds files whose names match a glob pattern. |
 | `grep` | Searches file contents for a regular expression with `rg` (ripgrep). |
 | `shell` | Runs a shell command in a `bwrap` (bubblewrap) sandbox. |
+| `fetch` | Fetches a web page and returns its text. |
 
 Tool results over 16 KiB are cut and end with a notice. `read` reports the lines it
 returned, so the rest can be read with `offset` and `limit`.
