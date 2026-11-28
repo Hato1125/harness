@@ -12,6 +12,7 @@ const Find = @import("tools/Find.zig");
 const Grep = @import("tools/Grep.zig");
 const Shell = @import("tools/Shell.zig");
 const Fetch = @import("tools/Fetch.zig");
+const Search = @import("tools/Search.zig");
 
 pub const definitions = [_]llm.Tool{
     Read.definition,
@@ -25,9 +26,12 @@ pub const definitions = [_]llm.Tool{
     Grep.definition,
     Shell.definition,
     Fetch.definition,
+    Search.definition,
 };
 
-pub const Config = struct {};
+pub const Config = struct {
+    search: Search.Config = .{},
+};
 
 pub const Call = union(enum) {
     read: Read,
@@ -41,6 +45,7 @@ pub const Call = union(enum) {
     grep: Grep,
     shell: Shell,
     fetch: Fetch,
+    search: Search,
 };
 
 pub fn parse(
@@ -163,6 +168,7 @@ test {
     _ = Edit;
     _ = Shell;
     _ = Fetch;
+    _ = Search;
 }
 
 test "headLines and tailLines keep whole lines" {
