@@ -60,7 +60,7 @@ pub const Client = struct {
                 .name = "harness",
                 .version = "0.0.0",
             },
-        }, InitializeResult, Silent{});
+        }, InitializeResult, silent{});
         if (initialized.protocolVersion != protocol_version) {
             return error.UnsupportedProtocolVersion;
         }
@@ -68,7 +68,7 @@ pub const Client = struct {
         const session = try client.call(context, "session/new", .{
             .cwd = try std.process.currentPathAlloc(context.io, arena),
             .mcpServers = &[_]json.Value{},
-        }, NewSessionResult, Silent{});
+        }, NewSessionResult, silent{});
 
         client.session_id = session.sessionId;
         client.config_options = session.configOptions orelse &.{};
@@ -113,7 +113,7 @@ pub const Client = struct {
             .sessionId = client.session_id,
             .configId = option.id,
             .value = value,
-        }, SetConfigResult, Silent{});
+        }, SetConfigResult, silent{});
 
         client.config_options = result.configOptions;
     }
@@ -264,14 +264,12 @@ pub const Client = struct {
     }
 };
 
-const Silent = struct {
-    pub fn onEvent(silent: Silent, event: anytype) void {
-        _ = silent;
+const silent = struct {
+    pub fn onEvent(_: silent, event: anytype) void {
         _ = event;
     }
 
-    pub fn approve(silent: Silent, approval: anytype) bool {
-        _ = silent;
+    pub fn approve(_: silent, approval: anytype) bool {
         _ = approval;
         return false;
     }
@@ -299,25 +297,32 @@ const ClientCapabilities = struct {
     terminal: bool = false,
 
     const FileSystem = struct {
+        // zlinter-disable-next-line field_naming - ACP wire name
         readTextFile: bool = false,
+        // zlinter-disable-next-line field_naming - ACP wire name
         writeTextFile: bool = false,
     };
 };
 
 const InitializeResult = struct {
+    // zlinter-disable-next-line field_naming - ACP wire name
     protocolVersion: i64,
 };
 
 const NewSessionResult = struct {
+    // zlinter-disable-next-line field_naming - ACP wire name
     sessionId: []const u8,
+    // zlinter-disable-next-line field_naming - ACP wire name
     configOptions: ?[]const ConfigOption = null,
 };
 
 const PromptResult = struct {
+    // zlinter-disable-next-line field_naming - ACP wire name
     stopReason: []const u8,
 };
 
 const SetConfigResult = struct {
+    // zlinter-disable-next-line field_naming - ACP wire name
     configOptions: []const ConfigOption,
 };
 
@@ -331,14 +336,17 @@ const UpdateParams = struct {
 };
 
 const Update = struct {
+    // zlinter-disable-next-line field_naming - ACP wire name
     sessionUpdate: []const u8,
     /// A content block for chunks, or a list of them for tool calls.
     content: ?json.Value = null,
     title: ?[]const u8 = null,
+    // zlinter-disable-next-line field_naming - ACP wire name
     configOptions: ?[]const ConfigOption = null,
 };
 
 const PermissionParams = struct {
+    // zlinter-disable-next-line field_naming - ACP wire name
     toolCall: ToolCall = .{},
     options: []const PermissionOption,
 
@@ -348,12 +356,14 @@ const PermissionParams = struct {
 };
 
 const PermissionOption = struct {
+    // zlinter-disable-next-line field_naming - ACP wire name
     optionId: []const u8,
     kind: []const u8,
 };
 
 const Outcome = struct {
     outcome: []const u8,
+    // zlinter-disable-next-line field_naming - ACP wire name
     optionId: ?[]const u8 = null,
 };
 
