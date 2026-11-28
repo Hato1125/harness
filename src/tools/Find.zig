@@ -24,8 +24,16 @@ pub fn summary(find: Find, arena: std.mem.Allocator) ![]const u8 {
 
 pub fn run(find: Find, context: Context, user: anytype) ![]const u8 {
     _ = user;
+
+    // find reads a start point beginning with "-", "!" or "(" as an
+    // expression, so "-delete" would delete files. "./" keeps it a path.
+    const path = if (std.Io.Dir.path.isAbsolute(find.path))
+        find.path
+    else
+        try std.mem.concat(context.arena, u8, &.{ "./", find.path });
+
     const result = try std.process.run(context.arena, context.io, .{
-        .argv = &.{ "find", find.path, "-name", find.name },
+        .argv = &.{ "find", path, "-name", find.name },
     });
 
     return std.mem.concat(context.arena, u8, &.{
