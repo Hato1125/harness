@@ -8,6 +8,7 @@ const Ask = @import("tools/Ask.zig");
 const List = @import("tools/List.zig");
 const Diff = @import("tools/Diff.zig");
 const Find = @import("tools/Find.zig");
+const Grep = @import("tools/Grep.zig");
 
 pub const definitions = [_]llm.Tool{
     Read.definition,
@@ -17,6 +18,7 @@ pub const definitions = [_]llm.Tool{
     List.definition,
     Diff.definition,
     Find.definition,
+    Grep.definition,
 };
 
 pub const Call = union(enum) {
@@ -27,6 +29,7 @@ pub const Call = union(enum) {
     list: List,
     diff: Diff,
     find: Find,
+    grep: Grep,
 };
 
 pub fn parse(

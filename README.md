@@ -24,22 +24,7 @@ It is also interface-agnostic, so you can easily add a terminal UI (TUI) or grap
 | `list` | Lists the entries of a directory, including hidden ones. |
 | `diff` | Compares two files and returns a unified diff. |
 | `find` | Recursively finds files whose names match a glob pattern. |
+| `grep` | Searches file contents for a regular expression with `rg` (ripgrep). |
 
 Tool results over 16 KiB are cut and end with a notice. `read` reports the lines it
 returned, so the rest can be read with `offset` and `limit`.
-
-## CONNECTION
-
-By default, `llama` and `ollama` connect to the local server and start one if it is not
-reachable. To use a server that is already running, set `url` in their `Config`, or the
-`LLAMA_URL` / `OLLAMA_URL` environment variable. The `Config` value takes priority.
-
-```zig
-.{ .llama = .{
-    .url = "http://192.168.1.7:8080",
-} }
-```
-
-When a URL is set, no local server is started. If it is unreachable, the app prints an
-error and exits.
-
