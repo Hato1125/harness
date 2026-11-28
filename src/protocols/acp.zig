@@ -292,37 +292,31 @@ const ConfigOption = struct {
     category: ?[]const u8 = null,
 };
 
+// zlinter-disable field_naming - ACP wire names
 const ClientCapabilities = struct {
     fs: FileSystem = .{},
     terminal: bool = false,
 
     const FileSystem = struct {
-        // zlinter-disable-next-line field_naming - ACP wire name
         readTextFile: bool = false,
-        // zlinter-disable-next-line field_naming - ACP wire name
         writeTextFile: bool = false,
     };
 };
 
 const InitializeResult = struct {
-    // zlinter-disable-next-line field_naming - ACP wire name
     protocolVersion: i64,
 };
 
 const NewSessionResult = struct {
-    // zlinter-disable-next-line field_naming - ACP wire name
     sessionId: []const u8,
-    // zlinter-disable-next-line field_naming - ACP wire name
     configOptions: ?[]const ConfigOption = null,
 };
 
 const PromptResult = struct {
-    // zlinter-disable-next-line field_naming - ACP wire name
     stopReason: []const u8,
 };
 
 const SetConfigResult = struct {
-    // zlinter-disable-next-line field_naming - ACP wire name
     configOptions: []const ConfigOption,
 };
 
@@ -336,17 +330,14 @@ const UpdateParams = struct {
 };
 
 const Update = struct {
-    // zlinter-disable-next-line field_naming - ACP wire name
     sessionUpdate: []const u8,
     /// A content block for chunks, or a list of them for tool calls.
     content: ?json.Value = null,
     title: ?[]const u8 = null,
-    // zlinter-disable-next-line field_naming - ACP wire name
     configOptions: ?[]const ConfigOption = null,
 };
 
 const PermissionParams = struct {
-    // zlinter-disable-next-line field_naming - ACP wire name
     toolCall: ToolCall = .{},
     options: []const PermissionOption,
 
@@ -356,16 +347,15 @@ const PermissionParams = struct {
 };
 
 const PermissionOption = struct {
-    // zlinter-disable-next-line field_naming - ACP wire name
     optionId: []const u8,
     kind: []const u8,
 };
 
 const Outcome = struct {
     outcome: []const u8,
-    // zlinter-disable-next-line field_naming - ACP wire name
     optionId: ?[]const u8 = null,
 };
+// zlinter-enable field_naming
 
 /// Picks the one-time option for the answer, so the agent does not
 /// remember it for later calls.

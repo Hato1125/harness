@@ -81,8 +81,19 @@ const WireTool = struct {
     const Function = struct {
         name: []const u8,
         description: []const u8,
-        parameters: json.Value,
+        parameters: Raw,
     };
+};
+
+const Raw = struct {
+    text: []const u8,
+
+    pub fn jsonStringify(
+        self: Raw,
+        writer: *json.Stringify,
+    ) json.Stringify.Error!void {
+        try writer.print("{s}", .{self.text});
+    }
 };
 
 const Chunk = struct {
@@ -124,18 +135,11 @@ fn buildTools(
     const tools = try arena.alloc(WireTool, definitions.len);
 
     for (tools, definitions) |*entry, definition| {
-        const parameters = try json.parseFromSliceLeaky(
-            json.Value,
-            arena,
-            definition.parameters,
-            .{},
-        );
-
         entry.* = .{
             .function = .{
                 .name = definition.name,
                 .description = definition.description,
-                .parameters = parameters,
+                .parameters = .{ .text = definition.parameters },
             },
         };
     }

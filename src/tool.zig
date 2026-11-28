@@ -173,6 +173,20 @@ test "headLines and tailLines keep whole lines" {
     try testing.expectEqualStrings("def", tailLines("abcdef", 3));
 }
 
+test "every tool schema is valid JSON" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+
+    for (definitions) |definition| {
+        _ = try std.json.parseFromSliceLeaky(
+            std.json.Value,
+            arena_state.allocator(),
+            definition.parameters,
+            .{},
+        );
+    }
+}
+
 test "prefix does not split a UTF-8 character" {
     try testing.expectEqualStrings("あ", prefix("あい", 4));
     try testing.expectEqualStrings("ab", prefix("abc", 2));
