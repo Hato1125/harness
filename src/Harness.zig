@@ -52,7 +52,14 @@ pub fn start(harness: Harness) !void {
     );
     defer provider.stop(context);
 
-    provider.connect(context) catch |err| return terminal.report(err);
+    provider.connect(context) catch |err| {
+        if (err != error.ServerUnreachable) return terminal.report(err);
+        terminal.print("error: cannot reach {s} at {s}\n", .{
+            provider.name(),
+            provider.url() orelse "?",
+        });
+        return;
+    };
 
     try chat(context, terminal, &provider);
 }

@@ -7,14 +7,16 @@ const Ollama = @This();
 pub const name = "Ollama";
 pub const icon = "\u{f167a}";
 
-const default_host = "127.0.0.1";
-const default_port = "11434";
+const default_address = "127.0.0.1:11434";
+const default_url = "http://" ++ default_address;
 const ready_timeout_ms = 30_000;
 const version_poll_interval_ms = 500;
 
 pub const Config = struct {
     model: ?[]const u8 = null,
     effort: ?Effort = null,
+    /// A running server to use. When set, no local server is started.
+    url: ?[]const u8 = null,
 };
 
 pub const Effort = enum {
@@ -24,6 +26,7 @@ pub const Effort = enum {
 };
 
 url: []const u8,
+remote: bool,
 model: ?[]const u8,
 effort: ?Effort,
 serve_env: std.process.Environ.Map,
@@ -36,16 +39,15 @@ pub fn init(
     env: *const std.process.Environ.Map,
     config: Config,
 ) !Ollama {
-    const host = env.get("OLLAMA_HOST") orelse default_host;
-    const port = env.get("OLLAMA_PORT") orelse default_port;
-    const address = try std.fmt.allocPrint(arena, "{s}:{s}", .{ host, port });
+    const url = config.url orelse env.get("OLLAMA_URL");
 
     // ollama serve takes its address from OLLAMA_HOST instead of an argument.
     var serve_env = try env.clone(arena);
-    try serve_env.put("OLLAMA_HOST", address);
+    try serve_env.put("OLLAMA_HOST", default_address);
 
     return .{
-        .url = try std.mem.concat(arena, u8, &.{ "http://", address }),
+        .url = std.mem.trimEnd(u8, url orelse default_url, "/"),
+        .remote = url != null,
         .model = config.model,
         .effort = config.effort,
         .serve_env = serve_env,
@@ -60,6 +62,7 @@ pub fn connect(ollama: *Ollama, context: Context) !void {
     });
 
     if (ok(context, version_url)) return;
+    if (ollama.remote) return error.ServerUnreachable;
 
     ollama.child = try std.process.spawn(context.io, .{
         .argv = &.{

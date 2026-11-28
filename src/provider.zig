@@ -103,6 +103,14 @@ pub const Provider = union(Kind) {
         }
     }
 
+    pub fn url(self: *const Provider) ?[]const u8 {
+        return switch (self.*) {
+            .llama => |llama| llama.url,
+            .ollama => |ollama| ollama.url,
+            else => null,
+        };
+    }
+
     pub fn name(provider: *const Provider) []const u8 {
         return switch (provider.*) {
             inline else => |self| @TypeOf(self).name,

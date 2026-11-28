@@ -7,14 +7,16 @@ const Llama = @This();
 pub const name = "llama";
 pub const icon = "\u{f06a9}";
 
-const default_host = "127.0.0.1";
 const default_port = "8080";
+const default_url = "http://127.0.0.1:" ++ default_port;
 const ready_timeout_ms = 300_000;
 const health_poll_interval_ms = 500;
 
 pub const Config = struct {
     path: ?[]const u8 = null,
     effort: ?Effort = null,
+    /// A running server to use. When set, no local server is started.
+    url: ?[]const u8 = null,
 };
 
 pub const Effort = enum {
@@ -24,7 +26,7 @@ pub const Effort = enum {
 };
 
 url: []const u8,
-port: []const u8,
+remote: bool,
 path: ?[]const u8,
 effort: ?Effort,
 
@@ -32,16 +34,15 @@ effort: ?Effort,
 child: ?std.process.Child = null,
 
 pub fn init(
-    arena: std.mem.Allocator,
+    _: std.mem.Allocator,
     env: *const std.process.Environ.Map,
     config: Config,
 ) !Llama {
-    const host = env.get("LLAMA_HOST") orelse default_host;
-    const port = env.get("LLAMA_PORT") orelse default_port;
+    const url = config.url orelse env.get("LLAMA_URL");
 
     return .{
-        .url = try std.fmt.allocPrint(arena, "http://{s}:{s}", .{ host, port }),
-        .port = port,
+        .url = std.mem.trimEnd(u8, url orelse default_url, "/"),
+        .remote = url != null,
         .path = config.path,
         .effort = config.effort,
     };
@@ -49,6 +50,7 @@ pub fn init(
 
 pub fn connect(llama: *Llama, context: Context) !void {
     if (ok(context, try llama.healthUrl(context))) return;
+    if (llama.remote) return error.ServerUnreachable;
 
     try llama.spawn(context);
 }
@@ -110,7 +112,7 @@ fn spawn(llama: *Llama, context: Context) !void {
             "-m",
             path,
             "--port",
-            llama.port,
+            default_port,
             "--jinja",
             "--device",
             "Vulkan0",
