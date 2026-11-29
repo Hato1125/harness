@@ -213,7 +213,23 @@ const Terminal = struct {
     }
 
     fn confirm(terminal: Terminal, question: []const u8) bool {
+        terminal.discardTypedAhead();
+
         const answer = terminal.readLine(question) orelse return false;
         return std.mem.eql(u8, std.mem.trim(u8, answer, " "), "y");
+    }
+
+    // Input typed before a question is shown, such as the rest of a paste,
+    // must not answer it.
+    fn discardTypedAhead(terminal: Terminal) void {
+        const stdin = std.posix.STDIN_FILENO;
+
+        // Input from a pipe or a file is kept, so scripted answers still work.
+        const attributes = std.posix.tcgetattr(stdin) catch return;
+
+        // std has no tcflush. Setting the same attributes with FLUSH drops
+        // the pending input as well.
+        std.posix.tcsetattr(stdin, .FLUSH, attributes) catch return;
+        terminal.in.tossBuffered();
     }
 };
