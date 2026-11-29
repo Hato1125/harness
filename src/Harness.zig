@@ -11,6 +11,12 @@ const Harness = @This();
 
 const max_tool_rounds = 32;
 
+// A terminal wraps pasted text in these markers while bracketed paste is on.
+const paste_mode_on = "\x1b[?2004h";
+const paste_mode_off = "\x1b[?2004l";
+const paste_start = "\x1b[200~";
+const paste_end = "\x1b[201~";
+
 const system_prompt =
     \\Paths in tool arguments are relative to the current working directory.
 ;
@@ -46,6 +52,7 @@ pub fn start(harness: Harness) !void {
     const terminal: Terminal = .{
         .out = &stdout.interface,
         .in = &stdin.interface,
+        .arena = arena,
     };
 
     var provider = try Provider.init(
@@ -63,6 +70,10 @@ pub fn start(harness: Harness) !void {
         });
         return;
     };
+
+    const interactive = try Io.File.stdin().isTty(process.io);
+    if (interactive) terminal.print(paste_mode_on, .{});
+    defer if (interactive) terminal.print(paste_mode_off, .{});
 
     try chat(context, terminal, &provider);
 }
@@ -173,6 +184,7 @@ fn runTool(
 const Terminal = struct {
     out: *Io.Writer,
     in: *Io.Reader,
+    arena: std.mem.Allocator,
 
     pub fn onEvent(terminal: Terminal, event: Event) void {
         switch (event) {
@@ -204,7 +216,44 @@ const Terminal = struct {
     fn readLine(terminal: Terminal, prompt: []const u8) ?[]const u8 {
         terminal.print("{s}", .{prompt});
         const line = terminal.in.takeDelimiter('\n') catch return null;
-        return std.mem.trimEnd(u8, line orelse return null, "\r");
+        const first = std.mem.trimEnd(u8, line orelse return null, "\r");
+        if (std.mem.find(u8, first, paste_start) == null) return first;
+
+        return terminal.readPaste(first) catch null;
+    }
+
+    // A line break inside a paste must not end the input, so lines are
+    // joined until the terminal marks the end of the paste.
+    fn readPaste(terminal: Terminal, first: []const u8) ![]const u8 {
+        const arena = terminal.arena;
+
+        var text: std.ArrayList(u8) = .empty;
+        try text.appendSlice(arena, first);
+
+        while (insidePaste(text.items)) {
+            const line = try terminal.in.takeDelimiter('\n') orelse break;
+            try text.append(arena, '\n');
+            try text.appendSlice(arena, line);
+        }
+
+        const opened = try std.mem.replaceOwned(
+            u8,
+            arena,
+            text.items,
+            paste_start,
+            "",
+        );
+
+        return std.mem.replaceOwned(u8, arena, opened, paste_end, "");
+    }
+
+    fn insidePaste(text: []const u8) bool {
+        const opened = std.mem.findLast(u8, text, paste_start) orelse
+            return false;
+        const closed = std.mem.findLast(u8, text, paste_end) orelse
+            return true;
+
+        return opened > closed;
     }
 
     pub fn approve(terminal: Terminal, approval: Approval) bool {
