@@ -21,6 +21,13 @@ const system_prompt =
     \\Paths in tool arguments are relative to the current working directory.
 ;
 
+// An error name alone reads as a fault, and the model then looks for another
+// way to do the same thing.
+const declined =
+    \\The user declined this action. Do not retry it, and do not try another
+    \\way to get the same result. Stop and ask the user how to proceed.
+;
+
 process: std.process.Init,
 provider: ProviderConfig,
 tools: tool.Config = .{},
@@ -176,7 +183,7 @@ fn runTool(
     terminal.print("[{s}] {s}\n", .{ @tagName(call), try tool.summary(arena, call) });
 
     if (tool.needsApproval(call) and !terminal.confirm("allow? [y/N] "))
-        return error.DeniedByUser;
+        return declined;
 
     return tool.run(context, call, terminal);
 }
